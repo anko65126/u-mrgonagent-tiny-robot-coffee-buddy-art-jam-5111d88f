@@ -7,11 +7,10 @@ different path as the first argument to write the copy somewhere else
 instead, for a local dry run.
 """
 
+import struct
 import sys
 from hashlib import md5
 from pathlib import Path
-
-from PIL import Image
 
 IMAGE = Path(__file__).resolve().parent / "entry.png"
 OUTPUT = Path("/output/entry.png")
@@ -34,7 +33,7 @@ def copy_picture(destination):
     size = destination.stat().st_size
     if size > 1_048_576:
         raise SystemExit(f"entry.png is {size} bytes, over the 1 MiB gate")
-    width, height = Image.open(destination).size
+    width, height = struct.unpack(">II", destination.read_bytes()[16:24])
     if (width, height) != (1024, 1024):
         raise SystemExit(f"entry.png is {width}x{height}, gate is 1024x1024")
     print(f"wrote {destination} ({size} bytes, md5 {fingerprint(destination)[:8]})")
